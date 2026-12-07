@@ -25,7 +25,15 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 @media(max-width:520px){.btns{gap:6px}.btns>*{padding:11px 0}.lb{display:none}}
 .pv{position:relative}
 .rndf{position:absolute;top:8px;right:8px;width:40px;height:40px;padding:0;border-radius:50%;background:var(--card);color:var(--ac);border:1px solid var(--bd);box-shadow:0 2px 8px #0003}
-#out{width:100%;border-radius:10px;display:block;background:repeating-conic-gradient(#8884 0 25%,#0000 0 50%) 0 0/16px 16px}
+.vp{overflow:hidden;border-radius:10px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;background:repeating-conic-gradient(#8884 0 25%,#0000 0 50%) 0 0/16px 16px}
+.vp.g{cursor:grabbing}
+#out{width:100%;display:block;transform-origin:0 0;will-change:transform;-webkit-user-drag:none;pointer-events:none;-webkit-touch-callout:none}
+.tb{width:40px;height:40px;padding:0;border-radius:50%;background:var(--card);color:var(--ac);border:1px solid var(--bd);box-shadow:0 2px 8px #0002;display:inline-flex;align-items:center;justify-content:center;flex:none;margin:0}
+.tb.on{background:var(--ac);color:#fff}
+.tools{display:flex;gap:10px;align-items:flex-end;justify-content:flex-end}
+.vp.mv{cursor:move}
+.zr{position:absolute;top:56px;right:8px;height:32px;min-width:40px;padding:0 8px;border-radius:16px;background:var(--card);color:var(--ac);border:1px solid var(--bd);box-shadow:0 2px 8px #0003;font-size:12px;display:none}
+.cr{font-size:11px;line-height:1.5;color:var(--mut);text-align:center;margin:4px 8px 16px}
 .hint,#st{font-size:12px;color:var(--mut);margin-top:8px}
 </style></head><body><main>
 <h1>Chữ kiểu logo Fortnite</h1>
@@ -33,28 +41,52 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 <label>Nội dung</label><input type="text" id="txt" value="FORTNITE">
 <div class="row">
 <div><label>Font</label><select id="font"></select></div>
-<div><label>Nền</label><select id="bg"><option value="none">Trong suốt</option><option value="white">Trắng</option><option value="dark">Tối</option><option value="grad">Gradient tím</option></select></div>
+<div><label>Nền</label><select id="bg"><option value="none">Trong suốt</option><option value="white">Trắng</option><option value="dark">Tối</option><option value="grad">Tím</option></select></div>
 </div>
-<label>Bảng màu</label><select id="pal"><option value="orig">Gốc (hồng · tím · cyan)</option><option value="sunset">Hoàng hôn (đào · hồng)</option><option value="mint">Bạc hà (mint · aqua)</option><option value="gold">Ngọc trai vàng</option><option value="violet">Tím mộng mơ</option><option value="ice">Xanh băng</option><option value="pearlpink">Ngọc trai hồng</option><option value="cotton">Kẹo bông (hồng · xanh trời)</option><option value="aurora">Cực quang</option><option value="opal">Opal trắng</option><option value="silver">Bạc ánh kim</option><option value="coral">San hô (cam · đào)</option><option value="rand">🎲 Ngẫu nhiên mỗi lần</option></select>
+<label>Bảng màu</label><select id="pal"><option value="orig">Gốc</option><option value="sunset">Hoàng hôn</option><option value="mint">Bạc hà</option><option value="gold">Ngọc trai vàng</option><option value="violet">Tím</option><option value="ice">Băng</option><option value="pearlpink">Ngọc trai hồng</option><option value="cotton">Kẹo bông</option><option value="aurora">Cực quang</option><option value="opal">Opal</option><option value="silver">Bạc</option><option value="coral">San hô</option><option value="rand">🎲 Ngẫu nhiên</option></select>
 <div class="btns"><label class="file" title="Tải font .ttf/.otf/.woff" aria-label="Tải font"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg><span class="lb">Tải font</span><input type="file" id="ff" accept=".ttf,.otf,.woff,.woff2"></label><label class="file" title="Tải lên ảnh: PNG trong suốt, hoặc ảnh 2 màu (tự tách nền)" aria-label="Tải lên ảnh"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span class="lb">Tải lên ảnh</span><input type="file" id="png" accept="image/png,image/webp,image/jpeg"></label><button id="rnd" title="Random" aria-label="Random"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg><span class="lb">Random</span></button><button id="dl" title="Tải PNG" aria-label="Tải PNG"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span class="lb">Tải PNG</span></button><button id="clr" style="display:none" title="Quay lại chế độ chữ" aria-label="Về chữ"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg><span class="lb">Về chữ</span></button></div>
 
 <div id="warn" style="display:none;margin-top:10px;padding:10px;border-radius:10px;border:1px solid #e0a030;background:#e0a03022;font-size:13px"></div>
 <div id="st"></div>
 <div class="row">
-<div><label>Độ dày chữ</label><input type="range" id="thick" min="0" max="30" value="0"></div>
-<div><label>Độ sáng viền phát sáng</label><input type="range" id="glow" min="0" max="150" value="100"></div>
-<div><label>Độ mềm dải màu</label><input type="range" id="soft" min="0" max="30" value="2"></div>
-<div><label>Độ sáng viền trắng trong</label><input type="range" id="rim" min="0" max="100" value="38"></div>
-<div><label>Độ rộng đoạn rim mờ dần</label><input type="range" id="rimw" min="10" max="200" value="100"></div>
-<div><label>Độ dày đoạn rim đặc (chưa blur)</label><input type="range" id="rims" min="0" max="20" step="0.5" value="3"></div>
-<div><label>Độ mịn vùng chuyển màu</label><input type="range" id="blend" min="0" max="100" value="85"></div>
-<div><label>Vết xước kiểu đĩa CD</label><input type="range" id="scr" min="0" max="100" value="60"></div>
-<div><label>Độ loé sáng ở góc</label><input type="range" id="fl" min="0" max="100" value="0"></div>
-<div><label>Quầng trắng ngoài mép (kéo về 0 để bật)</label><input type="range" id="sep" min="0" max="100" value="100"></div>
+<div><label>Dày chữ</label><input type="range" id="thick" min="0" max="30" value="0"></div>
+<div><label>Phát sáng</label><input type="range" id="glow" min="0" max="150" value="100"></div>
+<div><label>Mềm màu</label><input type="range" id="soft" min="0" max="30" value="2"></div>
+<div><label>Viền trong</label><input type="range" id="rim" min="0" max="100" value="38"></div>
+<div><label>Rim mờ dần</label><input type="range" id="rimw" min="10" max="200" value="100"></div>
+<div><label>Rim đặc</label><input type="range" id="rims" min="0" max="20" step="0.5" value="3"></div>
+<div><label>Mịn chuyển màu</label><input type="range" id="blend" min="0" max="100" value="85"></div>
+<div><label>Vệt sao</label><input type="range" id="scr" min="0" max="100" value="60"></div>
+<div><label>Loé góc</label><input type="range" id="fl" min="0" max="100" value="0"></div>
+<div><label>Quang sai</label><input type="range" id="ca" min="0" max="100" value="50"></div>
+<div><label>Quầng trắng</label><input type="range" id="sep" min="0" max="100" value="0"></div>
+<div class="tools"><button class="tb" id="mvb" title="Dời vệt sáng" aria-label="Dời vệt sáng"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/><polyline points="15 19 12 22 9 19"/><polyline points="19 9 22 12 19 15"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/></svg></button><button class="tb" id="rnd2" title="Random" aria-label="Random"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></button></div>
 </div></div>
-<div class="card"><div class="pv"><img id="out" alt="Kết quả"><button class="rndf" id="rnd2" title="Random" aria-label="Random"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></button></div><div class="hint">Nhấn giữ (điện thoại) hoặc chuột phải (máy tính) vào ảnh để lưu PNG.</div></div>
+<div class="card"><div class="pv"><div class="vp" id="vp"><img id="out" alt="Kết quả" draggable="false"></div><button class="zr" id="zr" title="Về 100%" aria-label="Về 100%">100%</button></div><div class="hint">Kéo: di chuyển · Chụm / lăn chuột: zoom · Nhấn đúp: 100%</div></div>
 <script>
 const $=id=>document.getElementById(id);
+const FX={mv:false,FO:[[0,0],[0,0]],FP:[],FL:null,redraw:null};
+/* xem trước: công cụ bàn tay (kéo để di chuyển), lăn chuột / chụm 2 ngón để zoom */
+(()=>{const vp=$('vp'),im=$('out'),zr=$('zr'),P=new Map();let s=1,tx=0,ty=0,ld=0,lm=null,drag=-1,raf=0;
+  const apply=()=>{const w=vp.clientWidth,h=vp.clientHeight;s=Math.min(10,Math.max(1,s));
+    tx=Math.min(0,Math.max(w-w*s,tx));ty=Math.min(0,Math.max(h-h*s,ty));if(s===1){tx=ty=0}
+    im.style.transform='translate('+tx+'px,'+ty+'px) scale('+s+')';zr.style.display=s>1.01?'inline-flex':'none';zr.textContent=Math.round(s*100)+'%'};
+  const zoomAt=(px,py,k)=>{const s2=Math.min(10,Math.max(1,s*k)),r=s2/s;tx=px-(px-tx)*r;ty=py-(py-ty)*r;s=s2;apply()};
+  const rel=e=>{const b=vp.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+  vp.addEventListener('wheel',e=>{e.preventDefault();const[px,py]=rel(e);zoomAt(px,py,Math.exp(-e.deltaY*(e.ctrlKey?.01:.0015)*(e.deltaMode?16:1)))},{passive:false});
+  vp.addEventListener('pointerdown',e=>{vp.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);vp.classList.add('g');drag=-1;
+    if(FX.mv&&FX.FL&&P.size===1){const b=im.getBoundingClientRect(),k=FX.FL.W/b.width,ix=(e.clientX-b.left)*k,iy=(e.clientY-b.top)*k;let bd=1e18;FX.FP.forEach((p,i)=>{const d=Math.hypot(p[0]-ix,p[1]-iy);if(d<bd){bd=d;drag=i}})}
+    if(P.size===2){const[a,b]=[...P.values()];ld=Math.hypot(a[0]-b[0],a[1]-b[1]);lm=[(a[0]+b[0])/2,(a[1]+b[1])/2]}});
+  vp.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const p=P.get(e.pointerId);
+    if(drag>=0&&P.size===1){const b=im.getBoundingClientRect(),k=FX.FL.W/b.width;FX.FO[drag][0]+=(e.clientX-p[0])*k;FX.FO[drag][1]+=(e.clientY-p[1])*k;P.set(e.pointerId,[e.clientX,e.clientY]);
+      if(!raf)raf=requestAnimationFrame(()=>{raf=0;FX.redraw()});return}
+    if(P.size===1){tx+=e.clientX-p[0];ty+=e.clientY-p[1];P.set(e.pointerId,[e.clientX,e.clientY]);apply()}
+    else if(P.size===2){P.set(e.pointerId,[e.clientX,e.clientY]);const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2],bb=vp.getBoundingClientRect();
+      tx+=m[0]-lm[0];ty+=m[1]-lm[1];if(ld>0)zoomAt(m[0]-bb.left,m[1]-bb.top,d/ld);else apply();ld=d;lm=m}});
+  const up=e=>{P.delete(e.pointerId);drag=-1;ld=0;if(P.size===1){const v=[...P.values()][0];P.set([...P.keys()][0],v)}if(!P.size)vp.classList.remove('g')};
+  vp.addEventListener('pointerup',up);vp.addEventListener('pointercancel',up);
+  vp.addEventListener('dblclick',()=>{s=1;apply()});zr.addEventListener('click',()=>{s=1;apply()});
+  window.addEventListener('resize',apply)})();
 let IMG=null,last=null,seed=Math.random()*1e9|0,fam='Anton',busy=false,again=false;
 const fonts=['Anton','Archivo Black','Bebas Neue','Black Ops One','Lilita One','Luckiest Guy','Russo One','Impact'];
 fonts.forEach(f=>{const o=document.createElement('option');o.value=o.textContent=f;$('font').appendChild(o)});
@@ -73,6 +105,51 @@ function sparkle(x,cx,cy,r){
   x.fillStyle=g;x.beginPath();x.arc(cx,cy,r*.5,0,7);x.fill();
   x.fillStyle='#fff';x.shadowColor='#9bb8ff';x.shadowBlur=r*.4;
   x.beginPath();x.moveTo(cx,cy-r);x.quadraticCurveTo(cx,cy,cx+r,cy);x.quadraticCurveTo(cx,cy,cx,cy+r);x.quadraticCurveTo(cx,cy,cx-r,cy);x.quadraticCurveTo(cx,cy,cx,cy-r);x.fill();x.shadowBlur=0}
+const rgbs=a=>a.map(Math.round).join(','),mixRGB=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+/* vệt sáng cong mảnh kiểu lia máy / sao trôi: bước ngắn ~1.5px, đầu đuôi thon mượt, độ sáng đổi chậm (không đứt đoạn) */
+function trail(c,Cx,Cy,r,a0,sp,wd,al,rgb,R){
+  const n=Math.max(24,Math.round(sp*r/1.5)),ph=R()*6.28,ph2=R()*6.28,f1=.6+R()*1.4,f2=2+R()*2.5;let px=0,py=0;
+  c.save();c.lineCap='butt';
+  for(let i=0;i<=n;i++){
+    const t=i/n,a=a0+sp*(t-.5),rr=r*(1+.01*Math.sin(t*3.1+ph)+.003*Math.sin(t*9+ph2)),X=Cx+Math.cos(a)*rr,Y=Cy+Math.sin(a)*rr;
+    if(i){const env=Math.pow(Math.sin(Math.PI*t),1.9),fk=Math.max(.15,.6+.28*Math.sin(t*f1*6.283+ph)+.12*Math.sin(t*f2*6.283+ph2));
+      c.strokeStyle='rgba('+rgb+','+(al*env*fk).toFixed(3)+')';c.lineWidth=Math.max(.35,wd*(.2+.8*Math.pow(env,.6)));
+      c.beginPath();c.moveTo(px,py);c.lineTo(X,Y);c.stroke()}
+    px=X;py=Y}
+  c.restore()}
+/* sao nhiều cánh: 2 cánh dài + 2 cánh chéo ngắn, rất mảnh */
+function star(c,cx,cy,r,rgb,al){
+  c.save();
+  const g=c.createRadialGradient(cx,cy,0,cx,cy,r*.4);g.addColorStop(0,'rgba('+rgb+','+al+')');g.addColorStop(1,'rgba('+rgb+',0)');
+  c.fillStyle=g;c.fillRect(cx-r,cy-r,r*2,r*2);
+  for(const[a,L,k]of[[0,1,1],[Math.PI/2,.9,.9],[Math.PI/4,.38,.5],[-Math.PI/4,.38,.5]]){c.save();c.translate(cx,cy);c.rotate(a);
+    const lg=c.createLinearGradient(-r*L,0,r*L,0);lg.addColorStop(0,'rgba('+rgb+',0)');lg.addColorStop(.5,'rgba('+rgb+','+al*k+')');lg.addColorStop(1,'rgba('+rgb+',0)');
+    c.fillStyle=lg;c.beginPath();c.ellipse(0,0,r*L,r*.03,0,0,7);c.fill();c.restore()}
+  c.restore()}
+/* màu sống động từ màu pastel của bảng màu (dùng cho quang sai) */
+function toHsl(c){let r=c[0]/255,g=c[1]/255,b=c[2]/255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2;let h=0,s=0;
+  if(mx!==mn){const d=mx-mn;s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h/=6}return[h,s,l]}
+function fromHsl(a){const h=a[0],s=a[1],l=a[2];if(!s)return[l*255,l*255,l*255];
+  const f=(p,q,t)=>{t<0&&(t+=1);t>1&&(t-=1);return t<1/6?p+(q-p)*6*t:t<.5?q:t<2/3?p+(q-p)*(2/3-t)*6:p},q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;
+  return[f(p,q,h+1/3)*255,f(p,q,h)*255,f(p,q,h-1/3)*255]}
+const vivid=c=>{const a=toHsl(c);return fromHsl([a[0],Math.min(1,a[1]*1.08),Math.min(.8,Math.max(.58,a[2]*.9))])};
+/* quang sai kiểu lăng kính / nhiễu xạ: các dải chéo mềm, bẻ cong, nhiều bậc, chuyển màu mượt theo ramp (= bảng màu đang chọn), lõi sáng ngả trắng */
+function prismPatch(G,cx,cy,rx,ry,wang,band,ramp,k,fbm,size,R){
+  const m=Math.ceil(Math.max(rx,ry)*1.05),q=3,n=Math.ceil(m*2/q),bx=Math.floor(cx-m),by=Math.floor(cy-m);
+  const P=mk(n,n),px=P.getContext('2d'),id=px.createImageData(n,n),d=id.data;
+  const cb=Math.cos(band),sb=Math.sin(band),cw=Math.cos(wang),sw=Math.sin(wang),per=size*(.3+R()*.3),ph=R()*10,o1=R()*50,o2=R()*50;
+  const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+  const rp=t=>{const f=t*(ramp.length-1),i=Math.min(ramp.length-2,Math.floor(f)),u=f-i;return ramp[i].map((v,j)=>v+(ramp[i+1][j]-v)*u)};
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+    const u=x*q-m,v=y*q-m,e=Math.hypot((u*cw+v*sw)/rx,(-u*sw+v*cw)/ry),fall=1-ss(.3,1,e);if(fall<=0)continue;
+    const a=u*cb+v*sb,b=-u*sb+v*cb,wp=(fbm(a/size*1.3+o1,b/size*1.3,3)-.5)*size*.9,t=(b+wp)/per+ph,s=.5-.5*Math.cos(t*6.2832);
+    const bands=Math.pow(.5+.5*Math.cos(t*6.2832*1.5+fbm(a/size+o2,b/size,2)*4),2),
+      patch=ss(.3,.8,(fbm(a/size*.9+o2,b/size*.9+o1,3)-.5)*2.4+.5),I=fall*patch*(.35+.65*bands),
+      c=rp(s),wt=I*I*.55,i=(y*n+x)*4;
+    d[i]=c[0]+(255-c[0])*wt;d[i+1]=c[1]+(255-c[1])*wt;d[i+2]=c[2]+(255-c[2])*wt;d[i+3]=Math.min(1,I*(.4+.75*k))*255}
+  px.putImageData(id,0,0);
+  const F=mk(m*2,m*2),f=F.getContext('2d');f.imageSmoothingQuality='high';f.drawImage(P,0,0,n*q,n*q);
+  const g=G.getContext('2d');g.save();g.globalCompositeOperation='source-atop';g.drawImage(blur(F,size*.012),bx,by);g.restore()}
 async function render(){
   if(busy){again=true;return}busy=true;
   const text=$('txt').value||'FORTNITE',size=300,th=+$('thick').value,gl=+$('glow').value/100,soft=+$('soft').value,rim=+$('rim').value/100;
@@ -201,38 +278,55 @@ async function render(){
   if(b==='white'){x.fillStyle='#fff';x.fillRect(0,0,W,H)}
   else if(b==='dark'){x.fillStyle='#0d0b1a';x.fillRect(0,0,W,H)}
   else if(b==='grad'){const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#2a1060');g.addColorStop(1,'#0c1f66');x.fillStyle=g;x.fillRect(0,0,W,H)}
-  const sep=IMG?1:+$('sep').value/100;
+  const sep=IMG?1:1-$('sep').value/100;
   const layers=[[PAL.g[0],size*.34,.8],[PAL.g[0],size*.34,.5],[PAL.g[1],size*.14,1],[PAL.g[2],size*.05*(1-sep*.5),1-sep],['#ffffff',size*.02*(1-sep*.5),1-sep],[PAL.g[1],size*.008,1]];
   for(const[cl,r,a]of layers){x.globalAlpha=Math.min(1,a*gl);x.drawImage(blur(tint(mask,cl),r),0,0)}
-  x.globalAlpha=1;x.drawImage(fill,0,0);
-  x.globalAlpha=.3*rim;x.drawImage(tint(bev,PAL.g[1]),0,0);x.globalAlpha=rim;x.drawImage(rp,0,0);x.globalAlpha=1;
-  // vết xước trắng li ti kiểu mặt đĩa CD: các cung tròn đồng tâm (tâm nằm xa), mảnh, mờ dần ra ngoài quầng sáng
-  const scr=+$('scr').value/100;
+  // lớp mặt chữ riêng (fill + rim + vệt trên chữ) để còn áp quang sai cục bộ
+  const G=mk(W,H),gx=G.getContext('2d');
+  gx.drawImage(fill,0,0);
+  // quang sai: dải ánh sắc theo màu bảng màu, nằm TRONG chữ, dưới rim light (một phần của holo)
+  const cab=+$('ca').value/100;
+  if(cab>0){
+    const mdv=mask.getContext('2d').getImageData(0,0,W,H).data,al=(u,v)=>{u|=0;v|=0;return u<0||v<0||u>=W||v>=H?0:mdv[(v*W+u)*4+3]};
+    const ramp=[PAL.g[1],PAL.k,PAL.p,PAL.g[0],PAL.c].map(h=>vivid(hex(h))),bAng=-(.5+R()*.5),np=Math.round(1+R()*1.5+cab*2),e=size*.05;
+    for(let n=0,tr=0;n<np&&tr<80;tr++){
+      const px=R()*W,py=R()*H;if(al(px,py)<128)continue;
+      if(!(al(px-e,py)<128||al(px+e,py)<128||al(px,py-e)<128||al(px,py+e)<128)&&R()>.3)continue;
+      const th=(R()-.5)*1.4,d=size*(.003+.005*cab),rx=size*(.28+R()*.4),ry=rx*(.55+R()*.35);
+      prismPatch(G,px,py,rx,ry,(R()-.5)*1.2,bAng+(R()-.5)*.3,ramp,cab,fbm,size,R);n++}}
+  gx.globalAlpha=.3*rim;gx.drawImage(tint(bev,PAL.g[1]),0,0);gx.globalAlpha=rim;gx.drawImage(rp,0,0);gx.globalAlpha=1;
+  // vệt sáng cong mảnh quanh chữ (như lia máy ảnh / vệt sao): từng chùm cung song song, vàng ấm + xanh lạnh, đầu đuôi thon mờ, kèm vài sao nhỏ
+  const scr=+$('scr').value/100,ws=size/300;let S=null;
   if(scr>0){
-    const cts=[0,1,2,3,4,5].map(i=>{const d=i<3?.6+R()*1.1:2+R()*4;return{x:W*(.05+R()*.9),y:R()<.5?-size*d:H+size*d}});
-    const S=mk(W,H),sx=S.getContext('2d');sx.lineCap='round';
-    // tia sáng thưa kiểu ánh sáng xuyên qua mặt biển: chùm mảnh toả từ một nguồn phía trên, độ sáng đứt quãng dọc chùm
-    {const sx0=W*(.15+R()*.7),sy0=-size*(1.3+R()*1.6),n=Math.round(6+14*scr);
-     for(let i=0;i<n;i++){
-       const tx=x0-size*.5+R()*(tw+size),ty=cy+size*(-.3+R()*1.1),dx=tx-sx0,dy=ty-sy0,len=Math.hypot(dx,dy)+size*(.4+R()*.6),an=Math.atan2(dy,dx),wd=size*(.006+R()*.03),pk=R()<.2;
-       sx.save();sx.translate(sx0,sy0);sx.rotate(an);
-       const g=sx.createLinearGradient(0,0,len,0),base=(.12+R()*.3)*Math.min(1,scr*1.4);
-       for(let t=0;t<=1.001;t+=.125)g.addColorStop(Math.min(t,1),(pk?'rgba(255,215,200,':'rgba(210,228,255,')+base*(.15+R()*.85)*(t<.3?t/.3:1)+')');
-       sx.fillStyle=g;sx.beginPath();sx.moveTo(0,-wd*.15);sx.lineTo(len,-wd);sx.lineTo(len,wd);sx.lineTo(0,wd*.15);sx.closePath();sx.fill();sx.restore()}}
-    for(let i=0;i<Math.round(30*scr);i++){const a0=x0-size*.5+R()*(tw+size),b0=cy+(R()-.5)*size*1.8,r=.8+R()*2.2,g=sx.createRadialGradient(a0,b0,0,a0,b0,r);
-      g.addColorStop(0,'rgba(255,255,255,'+(.4+R()*.5)+')');g.addColorStop(1,'rgba(255,255,255,0)');sx.fillStyle=g;sx.fillRect(a0-r,b0-r,r*2,r*2)}
+    const cool=mixRGB(mixRGB(hex(PAL.c),[255,255,255],.35),[165,195,255],.45),warm=mixRGB([255,208,145],hex(PAL.k),.2),W3=[255,255,255];
+    const pick=wm=>rgbs(R()<.3?mixRGB(wm?warm:cool,W3,.55):(wm?warm:cool));
+    const cts=[0,1,2,3,4].map(i=>{const d=i<3?.7+R()*1.2:2+R()*3.5;return{x:W*(.05+R()*.9),y:R()<.5?-size*d:H+size*d}});
+    S=mk(W,H);const sx=S.getContext('2d'),ak=Math.min(1,scr*1.3);
+    for(let gI=0,ng=Math.round(3+5*scr);gI<ng;gI++){
+      const C=cts[(R()*cts.length)|0],px=x0-size*.4+R()*(tw+size*.8),py=cy+(R()-.5)*size*1.7,
+        sp0=Math.min(2.6,size*(1.6+R()*3)/Math.hypot(px-C.x,py-C.y)),wm=R()<.5,nn=5+(R()*7|0);
+      for(let j=0;j<nn;j++){ // mỗi sợi lệch tâm nhẹ -> các cung hội tụ / giao nhau như vệt sao
+        const jx=C.x+(R()-.5)*size*.5,jy=C.y+(R()-.5)*size*.5,r=Math.hypot(px-jx,py-jy)+(j-nn/2)*size*(.006+R()*.02);
+        trail(sx,jx,jy,r,Math.atan2(py-jy,px-jx)+(R()-.5)*.04,sp0*(.4+R()*.7),ws*(.35+R()*.9),(.14+R()*.4)*ak,pick(wm||R()<.2),R)}}
+    for(let i=0,n=Math.round(4+8*scr);i<n;i++)
+      star(sx,x0-size*.5+R()*(tw+size),cy+(R()-.5)*size*1.9,size*(.012+R()*.03),R()<.6?rgbs(mixRGB(warm,W3,.4)):rgbs(mixRGB(cool,W3,.4)),(.5+R()*.4)*ak);
+    for(let i=0;i<Math.round(18*scr);i++){const a0=x0-size*.5+R()*(tw+size),b0=cy+(R()-.5)*size*1.8,r=.7+R()*1.6,g=sx.createRadialGradient(a0,b0,0,a0,b0,r);
+      g.addColorStop(0,'rgba(255,235,200,'+(.3+R()*.5)+')');g.addColorStop(1,'rgba(255,235,200,0)');sx.fillStyle=g;sx.fillRect(a0-r,b0-r,r*2,r*2)}
+    // lõi mảnh hơi nhoè + quầng mềm rộng -> không còn nét cứng
+    const Sb=blur(S,ws*.7),Sg=blur(S,size*.014);sx.globalAlpha=.7;sx.drawImage(Sb,0,0);sx.globalAlpha=.9;sx.drawImage(Sg,0,0);sx.globalAlpha=1;
     const M=mk(W,H),mxx=M.getContext('2d');mxx.globalAlpha=.85;mxx.drawImage(blur(mask,size*.42),0,0);mxx.globalAlpha=1;
     mxx.globalCompositeOperation='destination-out';mxx.drawImage(mask,0,0);
     sx.globalCompositeOperation='destination-in';sx.drawImage(M,0,0);
-    x.save();x.globalCompositeOperation='screen';x.drawImage(S,0,0);x.restore();
-    // trên mặt chữ chỉ có 1-3 vệt xước
-    const S2=mk(W,H),s2=S2.getContext('2d');s2.lineCap='round';
-    const c2={x:W*(.1+R()*.8),y:R()<.5?-size*(1+R()*2):H+size*(1+R()*2)};
-    for(let i=0,n=1+(R()*3|0);i<n;i++){const C=c2,px=x0+R()*tw,py=cy+(R()-.5)*size*.8,r=Math.hypot(px-C.x,py-C.y),a0=Math.atan2(py-C.y,px-C.x),sp=Math.min(1.6,size*(.9+R()*1.3)/r);
-      s2.strokeStyle='rgba(255,255,255,'+(.55+R()*.35)+')';s2.lineWidth=2+R()*2.2;s2.beginPath();s2.arc(C.x,C.y,r,a0-sp/2,a0+sp/2);s2.stroke()}
-    const T=mk(W,H),t2=T.getContext('2d');t2.drawImage(blur(S2,size*.02),0,0);t2.globalAlpha=.8;t2.drawImage(blur(S2,size*.006),0,0);t2.globalAlpha=1;
-    t2.globalCompositeOperation='destination-in';t2.drawImage(mask,0,0);x.drawImage(T,0,0)}
-  // loé sáng (lens flare) ở hai góc đối diện của hình chữ
+    // trên mặt chữ: vài sợi rất mảnh, mềm
+    const S2=mk(W,H),s2=S2.getContext('2d'),C2=cts[(R()*cts.length)|0],k2=.4+.6*scr;
+    for(let i=0,n=3+(R()*3|0);i<n;i++){
+      const px=x0+R()*tw,py=cy+(R()-.5)*size*.8,r=Math.hypot(px-C2.x,py-C2.y),a0=Math.atan2(py-C2.y,px-C2.x),sp=Math.min(1.8,size*(.8+R()*1.6)/r);
+      trail(s2,C2.x,C2.y,r,a0,sp,ws*(.6+R()*.9),(.3+R()*.35)*k2,R()<.25?'255,232,205':'255,255,255',R)}
+    const T=mk(W,H),t2=T.getContext('2d');t2.drawImage(blur(S2,size*.012),0,0);t2.globalAlpha=.9;t2.drawImage(blur(S2,ws*.6),0,0);t2.globalAlpha=1;
+    t2.globalCompositeOperation='destination-in';t2.drawImage(mask,0,0);gx.drawImage(T,0,0)}
+  x.drawImage(G,0,0);
+  if(S){x.save();x.globalCompositeOperation='screen';x.drawImage(S,0,0);x.restore()}
+  // loé sáng kiểu anamorphic ở góc chữ: lõi sáng, quầng mờ lan ra ngoài, vệt ngang thon dài chạy dọc mép chữ
   const fl=+$('fl').value/100;
   if(fl>0){
     const q=4,sm=mk(Math.ceil(W/q),Math.ceil(H/q)),smx=sm.getContext('2d');smx.drawImage(mask,0,0,sm.width,sm.height);
@@ -240,21 +334,28 @@ async function render(){
     for(let yy=0;yy<sm.height;yy++)for(let xx=0;xx<sm.width;xx++)if(md[(yy*sm.width+xx)*4+3]>128){
       const a=xx-yy,b=xx+yy;if(a>tr.v)tr={v:a,x:xx,y:yy};if(a<bl.v)bl={v:a,x:xx,y:yy};if(-b>tl.v)tl={v:-b,x:xx,y:yy};if(b>br.v)br={v:b,x:xx,y:yy}}
     const pr=R()<.5?[tr,bl]:[tl,br];
-    const flare=(cx,cy,r,ang)=>{
+    const base=mk(W,H);base.getContext('2d').drawImage(c,0,0);const angs=[(R()-.5)*.1,(R()-.5)*.1];
+    const paint=x=>{
+    const fT=mixRGB(hex(PAL.g[1]),[255,255,255],.35),fG=hex(PAL.g[0]),fW=mixRGB(hex(PAL.c),[255,255,255],.75);
+    // loé sáng anamorphic ở góc: quầng bloom + vệt thoi (spindle) bất đối xứng, đậm giữa, thon mượt 2 đầu; phía ngoài dài hơn phía trong
+    const flare=(i,cx,cy,r,ang)=>{
+      const sg=cx<W/2?1:-1,vy=cy<H/2?-1:1,fp=FX.FP[i]=[cx-sg*r*.1+FX.FO[i][0],cy+vy*r*.02+FX.FO[i][1]];
       x.save();x.globalCompositeOperation='screen';x.globalAlpha=Math.min(1,fl);
-      let g=x.createRadialGradient(cx,cy,0,cx,cy,r*3);
-      g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.12,'rgba(215,240,255,.85)');g.addColorStop(.4,'rgba(130,190,255,.3)');g.addColorStop(1,'rgba(100,140,255,0)');
-      x.fillStyle=g;x.fillRect(cx-r*3,cy-r*3,r*6,r*6);
-      for(const[a,len,wd,al]of[[ang,r*15,r*.07,.95],[ang+Math.PI/2,r*5,r*.05,.5],[ang+.4,r*7,r*.04,.55],[ang-.5,r*6,r*.04,.45]]){
-        x.save();x.translate(cx,cy);x.rotate(a);
-        const lg=x.createLinearGradient(-len,0,len,0);
-        lg.addColorStop(0,'rgba(120,210,255,0)');lg.addColorStop(.3,'rgba(120,210,255,'+al*.5+')');lg.addColorStop(.5,'rgba(255,255,255,'+al+')');lg.addColorStop(.7,'rgba(255,170,255,'+al*.5+')');lg.addColorStop(1,'rgba(255,170,255,0)');
-        x.fillStyle=lg;x.beginPath();x.ellipse(0,0,len,wd,0,0,7);x.fill();x.restore()}
-      for(const t of[.35,.7]){const gx=cx+(W/2-cx)*t,gy=cy+(H/2-cy)*t,gr=r*(.25+t*.2);
-        const gg=x.createRadialGradient(gx,gy,gr*.6,gx,gy,gr);gg.addColorStop(0,'rgba(150,200,255,0)');gg.addColorStop(.85,'rgba(160,200,255,.22)');gg.addColorStop(1,'rgba(160,200,255,0)');
-        x.fillStyle=gg;x.fillRect(gx-gr,gy-gr,gr*2,gr*2)}
+      x.translate(fp[0],fp[1]);x.rotate(ang);x.scale(sg,1);
+      const ell=(lo,li,ht,rgb,a)=>{const c=rgbs(rgb);
+        for(const[sd,len]of[[-1,lo],[1,li]]){x.save();x.beginPath();x.rect(sd<0?-1e5:0,-1e5,1e5,2e5);x.clip();x.scale(len,ht);
+          const g=x.createRadialGradient(0,0,0,0,0,1);
+          g.addColorStop(0,'rgba('+c+','+a+')');g.addColorStop(.3,'rgba('+c+','+a*.6+')');g.addColorStop(.62,'rgba('+c+','+a*.2+')');g.addColorStop(1,'rgba('+c+',0)');
+          x.fillStyle=g;x.fillRect(-1,-1,2,2);x.restore()}};
+      ell(r*3.2,r*2.2,r*1.7,fG,.7);      // bloom màu đậm, rộng
+      ell(r*2.8,r*1.8,r*.95,fT,.8);         // bloom sáng hơn
+      ell(r*2.7,r*1.5,r*.36,fW,1);     // thoi sáng
+      ell(r*2.3,r*1.1,r*.12,[255,255,255],1); // sợi lõi mảnh
+      ell(r*.8,r*.8,r*.55,[255,255,255],1);  // điểm nóng
       x.restore()};
-    flare(pr[0].x*q,pr[0].y*q,size*.11,(R()-.5)*.3);flare(pr[1].x*q,pr[1].y*q,size*.07,(R()-.5)*.3)}
+    flare(0,pr[0].x*q,pr[0].y*q,size*.2,angs[0]);flare(1,pr[1].x*q,pr[1].y*q,size*.12,angs[1])};
+    FX.FL={base,W,H,paint};paint(x)}
+  else{FX.FL=null;FX.FP=[]}
   last=c;out.src=c.toDataURL('image/png');
   busy=false;if(again){again=false;render()}
 }
@@ -328,7 +429,7 @@ $('png').onchange=e=>{
   r.readAsDataURL(f);e.target.value=''};
 $('clr').onclick=()=>{IMG=null;$('warn').style.display='none';$('clr').style.display='none';$('st').textContent='';render()};
 $('font').onchange=e=>{fam=e.target.value;render()};
-['txt','thick','glow','soft','rim','blend','scr','fl','sep','rimw','rims','bg','pal'].forEach(i=>$(i).addEventListener('input',render));
+['txt','thick','glow','soft','rim','blend','scr','fl','ca','sep','rimw','rims','bg','pal'].forEach(i=>$(i).addEventListener('input',render));
 $('dl').onclick=async()=>{
   if(!last)return;
   const d=await claude.use('downloads').catch(()=>null);
@@ -336,7 +437,10 @@ $('dl').onclick=async()=>{
   const blob=await new Promise(r=>last.toBlob(r,'image/png'));
   const name=(IMG?'logo':($('txt').value||'fortnite')).replace(/[^\w\-]+/g,'_').slice(0,40)+'.png';
   try{await d.save({filename:name,data:blob});$('st').textContent=''}catch(e){$('st').textContent=e&&e.code==='declined'?'':'Không lưu được, hãy nhấn giữ/chuột phải vào ảnh.'}};
-$('rnd').onclick=$('rnd2').onclick=()=>{seed=Math.random()*1e9|0;render()};
+$('rnd').onclick=$('rnd2').onclick=()=>{seed=Math.random()*1e9|0;FX.FO=[[0,0],[0,0]];render()};
+FX.redraw=()=>{const L=FX.FL;if(!L)return;const c2=mk(L.W,L.H),x2=c2.getContext('2d');x2.drawImage(L.base,0,0);L.paint(x2);last=c2;$('out').src=c2.toDataURL('image/png')};
+$('mvb').onclick=()=>{FX.mv=!FX.mv;$('mvb').classList.toggle('on',FX.mv);$('vp').classList.toggle('mv',FX.mv);
+  if(FX.mv&&+$('fl').value===0){$('fl').value=60;render()}};
 $('ff').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
   try{
@@ -346,4 +450,4 @@ $('ff').onchange=async e=>{
     $('st').textContent='Đã nạp font: '+f.name;render();
   }catch(err){$('st').textContent='Không đọc được font này.'}};
 document.fonts.ready.then(render);render();
-</script></main></body></html>
+</script><p class="cr">Mình không sở hữu gì cả. Phong cách chữ và hiệu ứng thuộc về Fortnite (Epic Games). Công cụ chỉ làm cho vui, dành cho fan, không liên kết với Epic Games.</p></main></body></html>
