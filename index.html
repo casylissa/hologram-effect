@@ -33,7 +33,7 @@ button,.file{display:inline-block;padding:10px 14px;border-radius:10px;border:1p
 <div><label>Nền</label><select id="bg"><option value="none">Trong suốt</option><option value="white">Trắng</option><option value="dark">Tối</option><option value="grad">Gradient tím</option></select></div>
 </div>
 <label>Bảng màu</label><select id="pal"><option value="orig">Gốc (hồng · tím · cyan)</option><option value="sunset">Hoàng hôn (đào · hồng)</option><option value="mint">Bạc hà (mint · aqua)</option><option value="gold">Ngọc trai vàng</option><option value="violet">Tím mộng mơ</option><option value="ice">Xanh băng</option><option value="pearlpink">Ngọc trai hồng</option><option value="cotton">Kẹo bông (hồng · xanh trời)</option><option value="aurora">Cực quang</option><option value="opal">Opal trắng</option><option value="silver">Bạc ánh kim</option><option value="coral">San hô (cam · đào)</option><option value="rand">🎲 Ngẫu nhiên mỗi lần</option></select>
-<div class="btns"><label class="file" title="Tải font .ttf/.otf/.woff">Tải font<input type="file" id="ff" accept=".ttf,.otf,.woff,.woff2"></label><label class="file" title="Nhập PNG trong suốt (silhouette một màu)">Nhập PNG<input type="file" id="png" accept="image/png,image/webp"></label><button id="rnd">🎲 Random</button><button id="dl">⬇ Tải PNG</button><button id="clr" style="display:none" title="Quay lại chế độ chữ">✕ Về chữ</button></div>
+<div class="btns"><label class="file" title="Tải font .ttf/.otf/.woff">Tải font<input type="file" id="ff" accept=".ttf,.otf,.woff,.woff2"></label><label class="file" title="Nhập PNG trong suốt, hoặc ảnh 2 màu (tự tách nền)">Nhập PNG<input type="file" id="png" accept="image/png,image/webp,image/jpeg"></label><button id="rnd">🎲 Random</button><button id="dl">⬇ Tải PNG</button><button id="clr" style="display:none" title="Quay lại chế độ chữ">✕ Về chữ</button></div>
 
 <div id="warn" style="display:none;margin-top:10px;padding:10px;border-radius:10px;border:1px solid #e0a030;background:#e0a03022;font-size:13px"></div>
 <div id="st"></div>
@@ -256,6 +256,50 @@ async function render(){
   busy=false;if(again){again=false;render()}
 }
 
+/* Tự tách nền nếu ảnh chỉ có 2 màu (không có alpha): nền -> trong suốt, màu còn lại -> hình */
+function autoKey(im){
+  const w=im.width,h=im.height;
+  const sc=Math.min(1,256/Math.max(w,h)),cw=Math.max(1,Math.round(w*sc)),ch=Math.max(1,Math.round(h*sc));
+  const sm=mk(cw,ch),sx=sm.getContext('2d');sx.drawImage(im,0,0,cw,ch);
+  const sd=sx.getImageData(0,0,cw,ch).data,n=cw*ch;
+  let tr=0;for(let i=3;i<sd.length;i+=4)if(sd[i]<20)tr++;
+  if(tr>=n*.01)return null; /* đã có nền trong suốt */
+  const bins=new Map();
+  for(let i=0;i<sd.length;i+=4){const k=(sd[i]>>4)<<8|(sd[i+1]>>4)<<4|(sd[i+2]>>4);bins.set(k,(bins.get(k)||0)+1)}
+  const arr=[...bins.entries()].sort((a,b)=>b[1]-a[1]);
+  const ctr=k=>[((k>>8)&15)*16+8,((k>>4)&15)*16+8,(k&15)*16+8];
+  const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+  let A=ctr(arr[0][0]),B=null;
+  for(let i=1;i<arr.length;i++){const c=ctr(arr[i][0]);if(dist(c,A)>90){B=c;break}}
+  if(!B)return null;
+  /* tinh chỉnh tâm màu bằng trung bình các điểm gần */
+  const refine=C=>{let r=0,g=0,b=0,m=0;for(let i=0;i<sd.length;i+=4){if(Math.hypot(sd[i]-C[0],sd[i+1]-C[1],sd[i+2]-C[2])<40){r+=sd[i];g+=sd[i+1];b+=sd[i+2];m++}}return m?[r/m,g/m,b/m]:C};
+  A=refine(A);B=refine(B);
+  const vx=B[0]-A[0],vy=B[1]-A[1],vz=B[2]-A[2],L2=vx*vx+vy*vy+vz*vz;
+  if(L2<80*80)return null;
+  /* kiểm tra: gần như mọi pixel nằm trên đoạn A-B (tính cả viền khử răng cưa) */
+  let ok=0;
+  for(let i=0;i<sd.length;i+=4){
+    const px=sd[i]-A[0],py=sd[i+1]-A[1],pz=sd[i+2]-A[2];
+    const t=Math.max(0,Math.min(1,(px*vx+py*vy+pz*vz)/L2));
+    if(Math.hypot(px-t*vx,py-t*vy,pz-t*vz)<36)ok++}
+  if(ok<n*.97)return null;
+  /* nền = màu chiếm nhiều ở viền ảnh */
+  let nA=0,nB=0;
+  const edge=(x,y)=>{const i=(y*cw+x)*4,pa=Math.hypot(sd[i]-A[0],sd[i+1]-A[1],sd[i+2]-A[2]),pb=Math.hypot(sd[i]-B[0],sd[i+1]-B[1],sd[i+2]-B[2]);pa<pb?nA++:nB++};
+  for(let x=0;x<cw;x++){edge(x,0);edge(x,ch-1)}for(let y=1;y<ch-1;y++){edge(0,y);edge(cw-1,y)}
+  const bg=nA>=nB?A:B,fg=nA>=nB?B:A;
+  /* áp lên ảnh gốc: alpha = vị trí pixel trên đoạn nền->hình */
+  const c=mk(w,h),x=c.getContext('2d');x.drawImage(im,0,0);
+  const id=x.getImageData(0,0,w,h),d=id.data;
+  const ux=fg[0]-bg[0],uy=fg[1]-bg[1],uz=fg[2]-bg[2],U2=ux*ux+uy*uy+uz*uz;
+  const R=Math.round(fg[0]),G=Math.round(fg[1]),Bl=Math.round(fg[2]);
+  for(let i=0;i<d.length;i+=4){
+    let t=((d[i]-bg[0])*ux+(d[i+1]-bg[1])*uy+(d[i+2]-bg[2])*uz)/U2;
+    t=t<.06?0:t>.94?1:t;
+    d[i]=R;d[i+1]=G;d[i+2]=Bl;d[i+3]=Math.round(t*255)}
+  x.putImageData(id,0,0);
+  return c}
 function cropBox(im){
   const c=mk(im.width,im.height),x=c.getContext('2d');x.drawImage(im,0,0);
   const d=x.getImageData(0,0,c.width,c.height).data;let x0=1e9,y0=1e9,x1=-1,y1=-1;
@@ -276,7 +320,7 @@ function analyze(im){
 $('png').onchange=e=>{
   const f=e.target.files[0];if(!f)return;const r=new FileReader();
   r.onload=()=>{const im=new Image();
-    im.onload=()=>{IMG=cropBox(im);analyze(IMG);$('clr').style.display='inline-block';$('st').textContent='Đang dùng PNG: '+f.name+' (ô chữ và font tạm không dùng)';render()};
+    im.onload=()=>{const k=autoKey(im);IMG=cropBox(k||im);analyze(IMG);$('clr').style.display='inline-block';$('st').textContent='Đang dùng ảnh: '+f.name+(k?' — ảnh 2 màu: đã tự tách nền':'')+' (ô chữ và font tạm không dùng)';render()};
     im.onerror=()=>{$('st').textContent='Không đọc được ảnh này.'};im.src=r.result};
   r.readAsDataURL(f);e.target.value=''};
 $('clr').onclick=()=>{IMG=null;$('warn').style.display='none';$('clr').style.display='none';$('st').textContent='';render()};
