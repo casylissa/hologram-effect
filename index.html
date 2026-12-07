@@ -430,13 +430,32 @@ $('png').onchange=e=>{
 $('clr').onclick=()=>{IMG=null;$('warn').style.display='none';$('clr').style.display='none';$('st').textContent='';render()};
 $('font').onchange=e=>{fam=e.target.value;render()};
 ['txt','thick','glow','soft','rim','blend','scr','fl','ca','sep','rimw','rims','bg','pal'].forEach(i=>$(i).addEventListener('input',render));
+function showSaveModal(url,name){
+  let m=document.getElementById('svm');
+  if(!m){m=document.createElement('div');m.id='svm';
+    m.style.cssText='position:fixed;inset:0;z-index:99;background:#000d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;overflow:auto';
+    m.innerHTML='<div style="color:#fff;font:600 15px system-ui;text-align:center">Nhấn giữ vào ảnh (hoặc chuột phải) → Lưu ảnh</div><img id="svi" alt="Ảnh để lưu" style="max-width:100%;max-height:70vh;border-radius:8px;background:repeating-conic-gradient(#8886 0 25%,#0000 0 50%) 0 0/16px 16px;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto;pointer-events:auto"><button id="svx" style="padding:10px 22px;border-radius:999px;border:0;font:600 15px system-ui">Đóng</button>';
+    document.body.appendChild(m);m.querySelector('#svx').onclick=()=>m.remove();m.onclick=e=>{if(e.target===m)m.remove()}}
+  const i=m.querySelector('#svi');i.src=url;i.title=name}
 $('dl').onclick=async()=>{
   if(!last)return;
-  const d=await claude.use('downloads').catch(()=>null);
-  if(!d){$('st').textContent='Không tải trực tiếp được, hãy nhấn giữ/chuột phải vào ảnh để lưu.';return}
+  const st=$('st'),name=(IMG?'logo':($('txt').value||'fortnite')).replace(/[^\w\-]+/g,'_').slice(0,40)+'.png';
   const blob=await new Promise(r=>last.toBlob(r,'image/png'));
-  const name=(IMG?'logo':($('txt').value||'fortnite')).replace(/[^\w\-]+/g,'_').slice(0,40)+'.png';
-  try{await d.save({filename:name,data:blob});$('st').textContent=''}catch(e){$('st').textContent=e&&e.code==='declined'?'':'Không lưu được, hãy nhấn giữ/chuột phải vào ảnh.'}};
+  if(!blob){st.textContent='Không tạo được ảnh.';return}
+  // 1) Claude artifact downloads (nếu có)
+  try{if(typeof claude!=='undefined'&&claude.use){const d=await claude.use('downloads');await d.save({filename:name,data:blob});st.textContent='';return}}
+  catch(e){if(e&&e.code==='declined'){st.textContent='';return}}
+  // 2) Menu chia sẻ của điện thoại (có "Lưu ảnh")
+  try{const f=new File([blob],name,{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});st.textContent='';return}}
+  catch(e){if(e&&e.name==='AbortError'){return}}
+  // 3) Tải trực tiếp qua thẻ <a>
+  const url=URL.createObjectURL(blob);
+  try{const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+    st.textContent='Đã gửi lệnh tải. Nếu không thấy file, hãy nhấn giữ vào ảnh ở khung hiện ra.'}catch(e){}
+  // 4) Dự phòng: ảnh phóng to để nhấn giữ / chuột phải
+  showSaveModal(url,name);
+  setTimeout(()=>URL.revokeObjectURL(url),120000)};
 $('rnd').onclick=$('rnd2').onclick=()=>{seed=Math.random()*1e9|0;FX.FO=[[0,0],[0,0]];render()};
 FX.redraw=()=>{const L=FX.FL;if(!L)return;const c2=mk(L.W,L.H),x2=c2.getContext('2d');x2.drawImage(L.base,0,0);L.paint(x2);last=c2;$('out').src=c2.toDataURL('image/png')};
 $('mvb').onclick=()=>{FX.mv=!FX.mv;$('mvb').classList.toggle('on',FX.mv);$('vp').classList.toggle('mv',FX.mv);
