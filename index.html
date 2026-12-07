@@ -65,7 +65,7 @@ svg.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-widt
 <div class="card"><div class="pv"><div class="vp" id="vp"><img id="out" alt="Kết quả" draggable="false"></div><button class="zr" id="zr" title="Về 100%" aria-label="Về 100%">100%</button></div><div class="hint">Kéo: di chuyển · Chụm / lăn chuột: zoom · Nhấn đúp: 100%</div></div>
 <script>
 const $=id=>document.getElementById(id);
-const FX={mv:false,FO:[[0,0],[0,0]],FP:[],FL:null,redraw:null};
+const FX={mv:false,FO:[[0,0],[0,0]],AB:[null,null],FP:[],FL:null,redraw:null};
 /* xem trước: công cụ bàn tay (kéo để di chuyển), lăn chuột / chụm 2 ngón để zoom */
 (()=>{const vp=$('vp'),im=$('out'),zr=$('zr'),P=new Map();let s=1,tx=0,ty=0,ld=0,lm=null,drag=-1,raf=0;
   const apply=()=>{const w=vp.clientWidth,h=vp.clientHeight;s=Math.min(10,Math.max(1,s));
@@ -78,7 +78,7 @@ const FX={mv:false,FO:[[0,0],[0,0]],FP:[],FL:null,redraw:null};
     if(FX.mv&&FX.FL&&P.size===1){const b=im.getBoundingClientRect(),k=FX.FL.W/b.width,ix=(e.clientX-b.left)*k,iy=(e.clientY-b.top)*k;let bd=1e18;FX.FP.forEach((p,i)=>{const d=Math.hypot(p[0]-ix,p[1]-iy);if(d<bd){bd=d;drag=i}})}
     if(P.size===2){const[a,b]=[...P.values()];ld=Math.hypot(a[0]-b[0],a[1]-b[1]);lm=[(a[0]+b[0])/2,(a[1]+b[1])/2]}});
   vp.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const p=P.get(e.pointerId);
-    if(drag>=0&&P.size===1){const b=im.getBoundingClientRect(),k=FX.FL.W/b.width;FX.FO[drag][0]+=(e.clientX-p[0])*k;FX.FO[drag][1]+=(e.clientY-p[1])*k;P.set(e.pointerId,[e.clientX,e.clientY]);
+    if(drag>=0&&P.size===1){const b=im.getBoundingClientRect(),k=FX.FL.W/b.width;const A=FX.AB[drag]||(FX.AB[drag]=FX.FP[drag].slice());A[0]+=(e.clientX-p[0])*k;A[1]+=(e.clientY-p[1])*k;P.set(e.pointerId,[e.clientX,e.clientY]);
       if(!raf)raf=requestAnimationFrame(()=>{raf=0;FX.redraw()});return}
     if(P.size===1){tx+=e.clientX-p[0];ty+=e.clientY-p[1];P.set(e.pointerId,[e.clientX,e.clientY]);apply()}
     else if(P.size===2){P.set(e.pointerId,[e.clientX,e.clientY]);const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2],bb=vp.getBoundingClientRect();
@@ -339,7 +339,7 @@ async function render(){
     const fT=mixRGB(hex(PAL.g[1]),[255,255,255],.35),fG=hex(PAL.g[0]),fW=mixRGB(hex(PAL.c),[255,255,255],.75);
     // loé sáng anamorphic ở góc: quầng bloom + vệt thoi (spindle) bất đối xứng, đậm giữa, thon mượt 2 đầu; phía ngoài dài hơn phía trong
     const flare=(i,cx,cy,r,ang)=>{
-      const sg=cx<W/2?1:-1,vy=cy<H/2?-1:1,fp=FX.FP[i]=[cx-sg*r*.1+FX.FO[i][0],cy+vy*r*.02+FX.FO[i][1]];
+      const sg=cx<W/2?1:-1,vy=cy<H/2?-1:1,fp=FX.FP[i]=FX.AB[i]?FX.AB[i].slice():[cx-sg*r*.1+FX.FO[i][0],cy+vy*r*.02+FX.FO[i][1]];
       x.save();x.globalCompositeOperation='screen';x.globalAlpha=Math.min(1,fl);
       x.translate(fp[0],fp[1]);x.rotate(ang);x.scale(sg,1);
       const ell=(lo,li,ht,rgb,a)=>{const c=rgbs(rgb);
@@ -424,10 +424,10 @@ function analyze(im){
 $('png').onchange=e=>{
   const f=e.target.files[0];if(!f)return;const r=new FileReader();
   r.onload=()=>{const im=new Image();
-    im.onload=()=>{const k=autoKey(im);IMG=cropBox(k||im);analyze(IMG);$('clr').style.display='inline-flex';$('st').textContent='Đang dùng ảnh: '+f.name+(k?' — ảnh 2 màu: đã tự tách nền':'')+' (ô chữ và font tạm không dùng)';render()};
+    im.onload=()=>{const k=autoKey(im);IMG=cropBox(k||im);FX.AB=[null,null];analyze(IMG);$('clr').style.display='inline-flex';$('st').textContent='Đang dùng ảnh: '+f.name+(k?' — ảnh 2 màu: đã tự tách nền':'')+' (ô chữ và font tạm không dùng)';render()};
     im.onerror=()=>{$('st').textContent='Không đọc được ảnh này.'};im.src=r.result};
   r.readAsDataURL(f);e.target.value=''};
-$('clr').onclick=()=>{IMG=null;$('warn').style.display='none';$('clr').style.display='none';$('st').textContent='';render()};
+$('clr').onclick=()=>{IMG=null;FX.AB=[null,null];$('warn').style.display='none';$('clr').style.display='none';$('st').textContent='';render()};
 $('font').onchange=e=>{fam=e.target.value;render()};
 ['txt','thick','glow','soft','rim','blend','scr','fl','ca','sep','rimw','rims','bg','pal'].forEach(i=>$(i).addEventListener('input',render));
 function showSaveModal(url,name){
@@ -456,7 +456,7 @@ $('dl').onclick=async()=>{
   // 4) Dự phòng: ảnh phóng to để nhấn giữ / chuột phải
   showSaveModal(url,name);
   setTimeout(()=>URL.revokeObjectURL(url),120000)};
-$('rnd').onclick=$('rnd2').onclick=()=>{seed=Math.random()*1e9|0;FX.FO=[[0,0],[0,0]];render()};
+$('rnd').onclick=$('rnd2').onclick=()=>{seed=Math.random()*1e9|0;render()};
 FX.redraw=()=>{const L=FX.FL;if(!L)return;const c2=mk(L.W,L.H),x2=c2.getContext('2d');x2.drawImage(L.base,0,0);L.paint(x2);last=c2;$('out').src=c2.toDataURL('image/png')};
 $('mvb').onclick=()=>{FX.mv=!FX.mv;$('mvb').classList.toggle('on',FX.mv);$('vp').classList.toggle('mv',FX.mv);
   if(FX.mv&&+$('fl').value===0){$('fl').value=60;render()}};
